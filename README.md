@@ -23,7 +23,7 @@ A self-contained, pass-and-play **Ludo** board game built with vanilla HTML, CSS
 
 | Action | Control |
 | --- | --- |
-| Roll dice | Click the die, **Roll Dice**, the active corner yard, or press `Space` / `Enter` |
+| Roll dice | Click the die, the active corner yard, or press `Space` / `Enter` |
 | Move pawn | Click a glowing pawn or press `1`–`4` |
 | Mute / unmute audio | Click **Sound** or press `M` |
 
