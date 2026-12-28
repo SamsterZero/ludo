@@ -174,17 +174,84 @@
       .dice-face-6 { transform: rotateY(180deg) translateZ(40px); }
     }
 
+    .dice-ring-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 136px;
+      height: 136px;
+      border-radius: 9999px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+    @media (min-width: 640px) {
+      .dice-ring-wrap {
+        width: 152px;
+        height: 152px;
+      }
+    }
+
+    .dice-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 4px solid var(--turn-color, #D93848);
+      background: color-mix(in srgb, var(--turn-color, #D93848) 10%, var(--background));
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        inset 0 2px 10px color-mix(in srgb, var(--turn-color, #D93848) 16%, transparent);
+      transition: border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+      pointer-events: none;
+    }
+
+    @keyframes diceRingPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.65;
+      }
+      50% {
+        transform: scale(1.09);
+        opacity: 0;
+      }
+    }
+    .dice-ring-pulse {
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 3px solid var(--turn-color, #D93848);
+      opacity: 0;
+      pointer-events: none;
+      transition: border-color 0.28s ease;
+    }
+    .dice-btn-ready .dice-ring-pulse {
+      animation: diceRingPulse 1.5s ease-out infinite;
+    }
+
     .dice-btn-ready {
       cursor: pointer;
     }
-    .dice-btn-ready:hover .dice-platform {
-      transform: translateY(-2px);
+    .dice-btn-ready .dice-ring-outer {
+      box-shadow:
+        0 6px 20px -4px color-mix(in srgb, var(--turn-color, #D93848) 45%, transparent),
+        inset 0 2px 12px color-mix(in srgb, var(--turn-color, #D93848) 20%, transparent);
     }
-    .dice-btn-ready:active .dice-platform {
-      transform: translateY(1px) scale(0.97);
+    .dice-btn-ready:hover {
+      transform: scale(1.04) translateY(-1px);
     }
-    .dice-platform {
-      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    .dice-btn-ready:active {
+      transform: scale(0.96) translateY(1px);
+    }
+    .dice-ring-wrap:disabled {
+      cursor: default;
+    }
+    .dice-ring-wrap:disabled .dice-ring-outer {
+      opacity: 0.58;
+    }
+    .dice-ring-wrap.is-rolling .dice-ring-outer {
+      opacity: 0.95;
     }
 
     @keyframes popIn {
@@ -312,35 +379,23 @@
           <div id="six-streak" class="hidden items-center gap-1 px-2 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] text-xs font-semibold tabular-nums"></div>
         </div>
 
-        <!-- Dice Area -->
-        <div class="flex items-center justify-between gap-4 rounded-xl bg-[var(--background)] border border-[var(--border)] px-4 py-3.5">
-          <button id="dice-button" type="button" aria-label="Roll dice"
-            class="dice-btn-ready focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-2xl shrink-0">
-            <div class="dice-platform p-1.5 rounded-2xl">
-              <div class="dice-scene">
-                <div id="dice-cube" class="dice-cube">
-                  <div class="dice-face dice-face-1" data-face="1"></div>
-                  <div class="dice-face dice-face-2" data-face="2"></div>
-                  <div class="dice-face dice-face-3" data-face="3"></div>
-                  <div class="dice-face dice-face-4" data-face="4"></div>
-                  <div class="dice-face dice-face-5" data-face="5"></div>
-                  <div class="dice-face dice-face-6" data-face="6"></div>
-                </div>
+        <!-- Centered Die Button with Active Player Ring -->
+        <div class="flex items-center justify-center py-2">
+          <button id="dice-button" type="button" aria-label="Roll dice" title="Tap to roll (Space)"
+            class="dice-ring-wrap dice-btn-ready focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--primary)]">
+            <span class="dice-ring-pulse" aria-hidden="true"></span>
+            <span class="dice-ring-outer" aria-hidden="true"></span>
+            <div class="dice-scene relative z-10 pointer-events-none">
+              <div id="dice-cube" class="dice-cube">
+                <div class="dice-face dice-face-1" data-face="1"></div>
+                <div class="dice-face dice-face-2" data-face="2"></div>
+                <div class="dice-face dice-face-3" data-face="3"></div>
+                <div class="dice-face dice-face-4" data-face="4"></div>
+                <div class="dice-face dice-face-5" data-face="5"></div>
+                <div class="dice-face dice-face-6" data-face="6"></div>
               </div>
             </div>
           </button>
-
-          <div class="flex-1 min-w-0 flex flex-col items-start gap-2">
-            <p id="status-message" class="text-sm font-medium leading-snug text-[var(--foreground)]">
-              Tap the die to roll!
-            </p>
-            <div class="flex items-center gap-2 w-full">
-              <button id="btn-roll" type="button"
-                class="flex-1 h-9 px-3.5 rounded-xl font-semibold text-sm text-white shadow-sm transition hover:brightness-110 active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer">
-                Roll Dice
-              </button>
-            </div>
-          </div>
         </div>
 
         <!-- Auto-move quick toggle -->
@@ -973,8 +1028,6 @@
     const sixStreakEl = document.getElementById('six-streak');
     const diceCube = document.getElementById('dice-cube');
     const diceButton = document.getElementById('dice-button');
-    const btnRoll = document.getElementById('btn-roll');
-    const statusMessage = document.getElementById('status-message');
     const lastRollPill = document.getElementById('last-roll-pill');
     const chkAutoMove = document.getElementById('chk-automove');
     const playersList = document.getElementById('players-list');
@@ -1594,7 +1647,6 @@
 
       if (legal.length === 0) {
         addLog(`${cp.name} rolled ${val} — no legal moves.`, PLAYER_DEFS[cp.id].color);
-        statusMessage.textContent = `Rolled ${val} — no move available.`;
         updateUI();
         await sleep(cp.isBot ? 600 : 750);
         if (myRun !== state.runId) return;
@@ -1621,16 +1673,11 @@
       // Optional auto-move when there's only 1 legal move (keeps play super fluid)
       if (legal.length === 1 && config.autoMoveSingle) {
         const onlyTi = legal[0];
-        statusMessage.textContent = `Rolled ${val} — moving pawn ${onlyTi + 1}...`;
         await sleep(360);
         if (myRun !== state.runId || state.phase !== 'choosing') return;
         executeTokenMove(cp, onlyTi, val);
         return;
       }
-
-      statusMessage.textContent = legal.length === 1
-        ? `Rolled ${val}! Tap your glowing pawn.`
-        : `Rolled ${val}! Pick a glowing pawn (or press 1–${legal.length}).`;
     }
 
     async function executeTokenMove(pl, ti, roll) {
@@ -1956,7 +2003,7 @@
         turnSwatch.style.background = def.color;
         turnName.textContent = cp.name;
         turnBotBadge.classList.toggle('hidden', !cp.isBot);
-        btnRoll.style.background = def.color;
+        diceButton.style.setProperty('--turn-color', def.color);
 
         if (state.consecutiveSixes > 0 && config.rules.tripleSixForfeit) {
           sixStreakEl.classList.remove('hidden');
@@ -1968,39 +2015,34 @@
         }
 
         const canRoll = state.phase === 'rolling' && !cp.isBot;
-        btnRoll.disabled = !canRoll;
         diceButton.disabled = !canRoll;
         diceButton.classList.toggle('dice-btn-ready', canRoll);
-        diceButton.classList.toggle('opacity-80', !canRoll && state.phase !== 'rolling_anim');
+        diceButton.classList.toggle('is-rolling', state.phase === 'rolling_anim');
 
         if (state.phase === 'rolling') {
           turnSubtitle.textContent = cp.isBot ? 'Bot rolling…' : (state.bonusReason ? 'Bonus Roll!' : 'Your Turn');
-          btnRoll.textContent = cp.isBot ? 'Rolling…' : 'Roll Dice';
-          if (state.bonusReason) {
-            statusMessage.textContent = `${cp.name} gets another roll (${state.bonusReason})!`;
-          } else {
-            statusMessage.textContent = cp.isBot
-              ? `${cp.name} is rolling the die…`
-              : `Tap the die or press Space to roll!`;
-          }
+          diceButton.setAttribute('aria-label', cp.isBot ? `${cp.name} is rolling` : `Roll dice — ${cp.name}'s turn`);
+          diceButton.title = cp.isBot ? `${cp.name} is rolling…` : 'Tap die to roll (Space)';
         } else if (state.phase === 'rolling_anim') {
           turnSubtitle.textContent = 'Rolling…';
-          btnRoll.textContent = 'Rolling…';
-          statusMessage.textContent = `${cp.name} rolled…`;
+          diceButton.setAttribute('aria-label', 'Rolling dice');
+          diceButton.title = 'Rolling…';
         } else if (state.phase === 'choosing') {
           turnSubtitle.textContent = 'Choose a Pawn';
-          btnRoll.textContent = `Rolled ${state.diceValue}`;
+          diceButton.setAttribute('aria-label', `Rolled ${state.diceValue} — choose a pawn`);
+          diceButton.title = `Rolled ${state.diceValue}`;
         } else if (state.phase === 'moving') {
           turnSubtitle.textContent = 'Moving…';
-          btnRoll.textContent = `Rolled ${state.diceValue}`;
+          diceButton.setAttribute('aria-label', `Moving pawn (${state.diceValue})`);
+          diceButton.title = `Rolled ${state.diceValue}`;
         } else if (state.phase === 'ai_thinking') {
           turnSubtitle.textContent = 'Bot thinking…';
-          btnRoll.textContent = `Rolled ${state.diceValue}`;
-          statusMessage.textContent = `${cp.name} rolled ${state.diceValue}…`;
+          diceButton.setAttribute('aria-label', `${cp.name} rolled ${state.diceValue}`);
+          diceButton.title = `Rolled ${state.diceValue}`;
         } else if (state.phase === 'gameover') {
           turnSubtitle.textContent = 'Finished';
-          btnRoll.textContent = 'Game Over';
-          statusMessage.textContent = 'Match complete!';
+          diceButton.setAttribute('aria-label', 'Game over');
+          diceButton.title = 'Game over';
         }
       }
 
@@ -2173,9 +2215,6 @@
     // Event Wiring
     // -------------------------------------------------------------------------
     diceButton.addEventListener('click', () => {
-      if (state.phase === 'rolling' && currentPlayer() && !currentPlayer().isBot) triggerRoll();
-    });
-    btnRoll.addEventListener('click', () => {
       if (state.phase === 'rolling' && currentPlayer() && !currentPlayer().isBot) triggerRoll();
     });
 
